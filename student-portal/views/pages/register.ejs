@@ -1,0 +1,68 @@
+<%- include('../partials/header') %>
+
+<div class="auth-wrapper">
+  <div class="auth-card" style="max-width:520px;">
+    <div class="auth-logo">
+      <div class="logo-icon">🎓</div>
+      <h1>Create Account</h1>
+      <p>Join your student portal</p>
+    </div>
+
+    <% if (typeof errors !== 'undefined' && errors && errors.length > 0) { %>
+      <% errors.forEach(e => { %>
+        <div class="alert alert-danger" style="margin-bottom:.6rem;">❌ <%= e.msg %></div>
+      <% }) %>
+    <% } %>
+
+    <form action="/register" method="POST" class="auth-form">
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:.875rem;">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="name" class="form-control" placeholder="Your full name"
+            value="<%= typeof name !== 'undefined' ? name : '' %>" required />
+        </div>
+        <div class="form-group">
+          <label>Roll Number</label>
+          <input type="text" name="rollNumber" class="form-control" placeholder="e.g. CS2021001"
+            value="<%= typeof rollNumber !== 'undefined' ? rollNumber : '' %>" required />
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <select name="gender" class="form-control" required>
+            <option value="">Select</option>
+            <option value="Male" <%= typeof gender !== 'undefined' && gender==='Male' ? 'selected' : '' %>>Male</option>
+            <option value="Female" <%= typeof gender !== 'undefined' && gender==='Female' ? 'selected' : '' %>>Female</option>
+            <option value="Other" <%= typeof gender !== 'undefined' && gender==='Other' ? 'selected' : '' %>>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Year</label>
+          <select name="year" class="form-control" required>
+            <option value="">Select Year</option>
+            <option value="1" <%= typeof year !== 'undefined' && year=='1' ? 'selected' : '' %>>1st Year</option>
+            <option value="2" <%= typeof year !== 'undefined' && year=='2' ? 'selected' : '' %>>2nd Year</option>
+            <option value="3" <%= typeof year !== 'undefined' && year=='3' ? 'selected' : '' %>>3rd Year</option>
+            <option value="4" <%= typeof year !== 'undefined' && year=='4' ? 'selected' : '' %>>4th Year</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" class="form-control" placeholder="Min. 6 characters" required />
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" name="password2" class="form-control" placeholder="Repeat password" required />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:.875rem;margin-top:1rem;">
+        Create Account →
+      </button>
+    </form>
+
+    <div class="auth-link">
+      Already registered? <a href="/login">Sign in</a>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,101 @@
+<%- include('../partials/header') %>
+
+<div class="app-layout">
+  <%- include('../partials/sidebar') %>
+
+  <main class="main-content">
+    <div class="topbar">
+      <button class="hamburger" id="openSidebar">☰</button>
+      <span style="font-family:'Syne',sans-serif;font-weight:700;">Teachers</span>
+      <span></span>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Teachers</h1>
+        <p class="page-subtitle">Your faculty directory</p>
+      </div>
+    </div>
+
+    <%- include('../partials/flash') %>
+
+    <div class="page-content">
+      <!-- Add Form -->
+      <div class="glass-card form-section">
+        <h3>➕ Add Teacher</h3>
+        <form action="/teachers" method="POST">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Teacher Name *</label>
+              <input type="text" name="name" class="form-control" placeholder="e.g. Dr. A. Sharma" required />
+            </div>
+            <div class="form-group">
+              <label>Subject *</label>
+              <input type="text" name="subject" class="form-control" placeholder="e.g. Data Structures" required />
+            </div>
+            <div class="form-group">
+              <label>Email *</label>
+              <input type="email" name="email" class="form-control" placeholder="teacher@college.edu" required />
+            </div>
+            <div class="form-group">
+              <label>Department</label>
+              <input type="text" name="department" class="form-control" placeholder="e.g. Computer Science" />
+            </div>
+            <div class="form-group">
+              <label>Cabin / Room</label>
+              <input type="text" name="cabin" class="form-control" placeholder="e.g. Block A, Room 203" />
+            </div>
+          </div>
+          <div style="margin-top:1rem;">
+            <button type="submit" class="btn btn-primary">Add Teacher</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Teacher Cards -->
+      <div class="section-title">👩‍🏫 Faculty Directory (<%= teachers.length %>)</div>
+
+      <% if (teachers.length > 0) { %>
+        <div class="teacher-grid">
+          <% teachers.forEach(t => { %>
+            <div class="glass-card teacher-card">
+              <div class="teacher-avatar"><%= t.name.charAt(0).toUpperCase() %></div>
+              <div class="teacher-name"><%= t.name %></div>
+              <div class="teacher-subject">📚 <%= t.subject %></div>
+              <div class="teacher-meta">
+                <div class="teacher-meta-item">
+                  <span>✉️</span> <span><%= t.email %></span>
+                </div>
+                <% if(t.department) { %>
+                <div class="teacher-meta-item">
+                  <span>🏢</span> <span><%= t.department %></span>
+                </div>
+                <% } %>
+                <% if(t.cabin) { %>
+                <div class="teacher-meta-item">
+                  <span>🚪</span> <span><%= t.cabin %></span>
+                </div>
+                <% } %>
+              </div>
+              <div style="margin-top:1rem;">
+                <form action="/teachers/delete/<%= t._id %>" method="POST" style="display:inline">
+                  <button type="submit" class="btn btn-danger btn-sm"
+                    onclick="return confirm('Remove this teacher?')">🗑 Remove</button>
+                </form>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="glass-card">
+          <div class="empty-state">
+            <div class="empty-icon">👩‍🏫</div>
+            <p>No teachers added. Build your faculty directory!</p>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

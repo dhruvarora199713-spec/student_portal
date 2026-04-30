@@ -1,0 +1,98 @@
+<%- include('../partials/header') %>
+
+<div class="app-layout">
+  <%- include('../partials/sidebar') %>
+
+  <main class="main-content">
+    <div class="topbar">
+      <button class="hamburger" id="openSidebar">☰</button>
+      <span style="font-family:'Syne',sans-serif;font-weight:700;">Subjects</span>
+      <span></span>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Subjects</h1>
+        <p class="page-subtitle">Manage your enrolled subjects</p>
+      </div>
+    </div>
+
+    <%- include('../partials/flash') %>
+
+    <div class="page-content">
+      <!-- Add Subject Form -->
+      <div class="glass-card form-section">
+        <h3>➕ Add New Subject</h3>
+        <form action="/subjects" method="POST">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Subject Name *</label>
+              <input type="text" name="name" class="form-control" placeholder="e.g. Data Structures" required />
+            </div>
+            <div class="form-group">
+              <label>Subject Code *</label>
+              <input type="text" name="code" class="form-control" placeholder="e.g. CS301" required />
+            </div>
+            <div class="form-group">
+              <label>Teacher Name *</label>
+              <input type="text" name="teacher" class="form-control" placeholder="e.g. Dr. Sharma" required />
+            </div>
+            <div class="form-group">
+              <label>Credits</label>
+              <input type="number" name="credits" class="form-control" placeholder="3" min="1" max="6" value="3" />
+            </div>
+          </div>
+          <div style="margin-top:1rem;">
+            <button type="submit" class="btn btn-primary">Add Subject</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Subjects List -->
+      <div class="section-title">📚 Enrolled Subjects (<%= subjects.length %>)</div>
+
+      <% if (subjects.length > 0) { %>
+        <div class="glass-card table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Subject Name</th>
+                <th>Code</th>
+                <th>Teacher</th>
+                <th>Credits</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% subjects.forEach((s, i) => { %>
+                <tr>
+                  <td style="color:var(--text-muted)"><%= i+1 %></td>
+                  <td style="font-weight:600;"><%= s.name %></td>
+                  <td><span class="badge badge-info"><%= s.code %></span></td>
+                  <td style="color:var(--text-secondary)"><%= s.teacher %></td>
+                  <td><span class="badge badge-muted"><%= s.credits %> cr</span></td>
+                  <td>
+                    <form action="/subjects/delete/<%= s._id %>" method="POST" style="display:inline">
+                      <button type="submit" class="btn btn-danger btn-sm"
+                        onclick="return confirm('Remove this subject?')">🗑 Remove</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="glass-card">
+          <div class="empty-state">
+            <div class="empty-icon">📚</div>
+            <p>No subjects added yet. Add your first subject above!</p>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

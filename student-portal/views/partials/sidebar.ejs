@@ -1,0 +1,49 @@
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🎓</div>
+      <span>AcadPortal</span>
+    </div>
+  </div>
+
+  <% if (user) { %>
+  <div class="sidebar-user">
+    <div class="user-info">
+      <div class="user-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
+      <div>
+        <div class="user-name"><%= user.name %></div>
+        <div class="user-roll"><%= user.rollNumber %> · Year <%= user.year %></div>
+      </div>
+    </div>
+  </div>
+  <% } %>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <a href="/dashboard" class="nav-link">
+      <span class="nav-icon">⬛</span> Dashboard
+    </a>
+    <a href="/subjects" class="nav-link">
+      <span class="nav-icon">📚</span> Subjects
+    </a>
+    <a href="/attendance" class="nav-link">
+      <span class="nav-icon">📋</span> Attendance
+    </a>
+
+    <div class="nav-label">Faculty & Leaves</div>
+    <a href="/teachers" class="nav-link">
+      <span class="nav-icon">👩‍🏫</span> Teachers
+    </a>
+    <a href="/leave" class="nav-link">
+      <span class="nav-icon">🗓️</span> Leave Requests
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="/logout" class="logout-btn">
+      <span>🚪</span> Logout
+    </a>
+  </div>
+</aside>

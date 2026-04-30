@@ -1,0 +1,133 @@
+<%- include('../partials/header') %>
+
+<div class="app-layout">
+  <%- include('../partials/sidebar') %>
+
+  <main class="main-content">
+    <div class="topbar">
+      <button class="hamburger" id="openSidebar">☰</button>
+      <span style="font-family:'Syne',sans-serif;font-weight:700;">Leave Requests</span>
+      <span></span>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Leave Requests</h1>
+        <p class="page-subtitle">Apply and track your leave applications</p>
+      </div>
+    </div>
+
+    <%- include('../partials/flash') %>
+
+    <div class="page-content">
+      <!-- Apply Form -->
+      <div class="glass-card form-section">
+        <h3>📝 Apply for Leave</h3>
+        <form action="/leave" method="POST">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Leave Type</label>
+              <select name="leaveType" class="form-control">
+                <option value="Medical">Medical</option>
+                <option value="Personal" selected>Personal</option>
+                <option value="Family">Family</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>From Date *</label>
+              <input type="date" name="fromDate" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label>To Date *</label>
+              <input type="date" name="toDate" class="form-control" required />
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:1rem;">
+            <label>Reason *</label>
+            <textarea name="reason" class="form-control" rows="3"
+              placeholder="Briefly describe the reason for your leave..." required
+              style="resize:vertical;"></textarea>
+          </div>
+          <div style="margin-top:1rem;">
+            <button type="submit" class="btn btn-primary">Submit Request</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Leave History -->
+      <div class="section-title">📁 Leave History (<%= leaves.length %>)</div>
+
+      <% if (leaves.length > 0) { %>
+        <div class="glass-card table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Type</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Days</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% leaves.forEach((l, i) => { %>
+                <%
+                  const from = new Date(l.fromDate);
+                  const to = new Date(l.toDate);
+                  const days = Math.ceil((to - from) / (1000*60*60*24)) + 1;
+                %>
+                <tr>
+                  <td style="color:var(--text-muted)"><%= i+1 %></td>
+                  <td>
+                    <span class="badge badge-muted">
+                      <%= l.leaveType === 'Medical' ? '🏥' : l.leaveType === 'Family' ? '👨‍👩‍👧' : l.leaveType === 'Personal' ? '👤' : '📝' %>
+                      <%= l.leaveType %>
+                    </span>
+                  </td>
+                  <td style="color:var(--text-secondary)">
+                    <%= from.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %>
+                  </td>
+                  <td style="color:var(--text-secondary)">
+                    <%= to.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %>
+                  </td>
+                  <td><span class="badge badge-info"><%= days %> day<%= days > 1 ? 's' : '' %></span></td>
+                  <td style="max-width:200px;color:var(--text-secondary);font-size:.8rem;">
+                    <%= l.reason.length > 60 ? l.reason.substring(0,60)+'...' : l.reason %>
+                  </td>
+                  <td>
+                    <span class="badge <%= l.status==='Approved'?'badge-success':l.status==='Rejected'?'badge-danger':'badge-warning' %>">
+                      <%= l.status==='Approved'?'✅':l.status==='Rejected'?'❌':'⏳' %> <%= l.status %>
+                    </span>
+                  </td>
+                  <td>
+                    <% if(l.status === 'Pending') { %>
+                      <form action="/leave/delete/<%= l._id %>" method="POST" style="display:inline">
+                        <button type="submit" class="btn btn-danger btn-sm"
+                          onclick="return confirm('Cancel this leave request?')">✕ Cancel</button>
+                      </form>
+                    <% } else { %>
+                      <span style="font-size:.75rem;color:var(--text-muted);">Processed</span>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="glass-card">
+          <div class="empty-state">
+            <div class="empty-icon">🗓️</div>
+            <p>No leave requests submitted yet.</p>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

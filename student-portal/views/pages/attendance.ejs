@@ -1,0 +1,125 @@
+<%- include('../partials/header') %>
+
+<div class="app-layout">
+  <%- include('../partials/sidebar') %>
+
+  <main class="main-content">
+    <div class="topbar">
+      <button class="hamburger" id="openSidebar">☰</button>
+      <span style="font-family:'Syne',sans-serif;font-weight:700;">Attendance</span>
+      <span></span>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Attendance</h1>
+        <p class="page-subtitle">Track your subject-wise attendance</p>
+      </div>
+    </div>
+
+    <%- include('../partials/flash') %>
+
+    <div class="page-content">
+      <!-- Add Form -->
+      <div class="glass-card form-section">
+        <h3>➕ Add Attendance Record</h3>
+        <form action="/attendance" method="POST">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Subject Name *</label>
+              <input type="text" name="subject" class="form-control" placeholder="e.g. Data Structures" required />
+            </div>
+            <div class="form-group">
+              <label>Subject Code</label>
+              <input type="text" name="subjectCode" class="form-control" placeholder="e.g. CS301" />
+            </div>
+            <div class="form-group">
+              <label>Total Classes *</label>
+              <input type="number" name="totalClasses" class="form-control" placeholder="e.g. 40" min="0" required />
+            </div>
+            <div class="form-group">
+              <label>Attended Classes *</label>
+              <input type="number" name="attendedClasses" class="form-control" placeholder="e.g. 32" min="0" required />
+            </div>
+          </div>
+          <div style="margin-top:1rem;">
+            <button type="submit" class="btn btn-primary">Add Record</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Attendance Table -->
+      <div class="section-title">📋 Attendance Records (<%= attendances.length %>)</div>
+
+      <% if (attendances.length > 0) { %>
+        <div class="glass-card table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Subject</th>
+                <th>Code</th>
+                <th>Attended / Total</th>
+                <th>Attendance %</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% attendances.forEach((a, i) => { %>
+                <% const pct = a.percentage || 0; %>
+                <tr>
+                  <td style="color:var(--text-muted)"><%= i+1 %></td>
+                  <td style="font-weight:600;"><%= a.subject %></td>
+                  <td>
+                    <% if(a.subjectCode) { %>
+                      <span class="badge badge-info"><%= a.subjectCode %></span>
+                    <% } else { %>
+                      <span style="color:var(--text-muted)">—</span>
+                    <% } %>
+                  </td>
+                  <td style="color:var(--text-secondary)"><%= a.attendedClasses %> / <%= a.totalClasses %></td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:.75rem;">
+                      <span class="pct-value <%= pct >= 75 ? 'pct-high' : pct >= 60 ? 'pct-med' : 'pct-low' %>">
+                        <%= pct %>%
+                      </span>
+                      <div class="progress-bar" style="width:80px;flex-shrink:0;">
+                        <div class="progress-fill <%= pct >= 75 ? 'high' : pct >= 60 ? 'med' : 'low' %>"
+                          style="width:<%= Math.min(pct,100) %>%"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <% if(pct >= 75) { %>
+                      <span class="badge badge-success">✅ Safe</span>
+                    <% } else if(pct >= 60) { %>
+                      <span class="badge badge-warning">⚠️ At Risk</span>
+                    <% } else { %>
+                      <span class="badge badge-danger">🚨 Low</span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <form action="/attendance/delete/<%= a._id %>" method="POST" style="display:inline">
+                      <button type="submit" class="btn btn-danger btn-sm"
+                        onclick="return confirm('Delete this record?')">🗑</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="glass-card">
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <p>No attendance records. Add one above to start tracking!</p>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

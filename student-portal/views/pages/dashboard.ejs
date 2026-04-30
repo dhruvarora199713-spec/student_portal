@@ -1,0 +1,135 @@
+<%- include('../partials/header') %>
+
+<div class="app-layout">
+  <%- include('../partials/sidebar') %>
+
+  <main class="main-content">
+    <div class="topbar">
+      <button class="hamburger" id="openSidebar">☰</button>
+      <span style="font-family:'Syne',sans-serif;font-weight:700;">AcadPortal</span>
+      <span style="font-size:.8rem;color:var(--text-secondary);"><%= user.rollNumber %></span>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Welcome back, <%= user.name.split(' ')[0] %> 👋</p>
+      </div>
+      <span class="time-badge" id="timeBadge"></span>
+    </div>
+
+    <%- include('../partials/flash') %>
+
+    <div class="page-content">
+      <!-- Welcome banner -->
+      <div class="welcome-banner">
+        <div>
+          <h2>Hello, <%= user.name %> 👋</h2>
+          <p>Roll No: <strong style="color:var(--accent-blue)"><%= user.rollNumber %></strong> &nbsp;·&nbsp; Year <%= user.year %> &nbsp;·&nbsp; <%= user.gender %></p>
+        </div>
+        <div style="font-size:2rem;">📚</div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="glass-card stat-card">
+          <div class="stat-icon blue">📚</div>
+          <div class="stat-info">
+            <div class="stat-value"><%= subjectCount %></div>
+            <div class="stat-label">Total Subjects</div>
+          </div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-icon <%= parseFloat(avgAttendance) >= 75 ? 'green' : 'red' %>">
+            <%= parseFloat(avgAttendance) >= 75 ? '📈' : '📉' %>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value <%= parseFloat(avgAttendance) >= 75 ? 'pct-high' : 'pct-low' %>">
+              <%= avgAttendance %>%
+            </div>
+            <div class="stat-label">Average Attendance</div>
+          </div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-icon orange">⏳</div>
+          <div class="stat-info">
+            <div class="stat-value"><%= pendingLeaves %></div>
+            <div class="stat-label">Pending Leaves</div>
+          </div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-icon green">✅</div>
+          <div class="stat-info">
+            <div class="stat-value"><%= approvedLeaves %></div>
+            <div class="stat-label">Approved Leaves</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent data -->
+      <div class="recent-grid">
+        <!-- Recent attendance -->
+        <div class="glass-card recent-card">
+          <div class="section-title">📋 Attendance Overview</div>
+          <% if (attendances.length > 0) { %>
+            <% attendances.forEach(a => { %>
+              <% const pct = a.percentage || 0; %>
+              <div class="recent-item">
+                <div>
+                  <div style="font-weight:600;font-size:.875rem;"><%= a.subject %></div>
+                  <div style="font-size:.75rem;color:var(--text-muted);"><%= a.attendedClasses %>/<%= a.totalClasses %> classes</div>
+                </div>
+                <div class="text-right">
+                  <div class="pct-value <%= pct >= 75 ? 'pct-high' : pct >= 60 ? 'pct-med' : 'pct-low' %>"><%= pct %>%</div>
+                  <div class="progress-bar" style="width:80px;">
+                    <div class="progress-fill <%= pct >= 75 ? 'high' : pct >= 60 ? 'med' : 'low' %>" style="width:<%= Math.min(pct,100) %>%"></div>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+            <a href="/attendance" style="display:inline-block;margin-top:.75rem;font-size:.8rem;color:var(--accent-blue);text-decoration:none;">View all →</a>
+          <% } else { %>
+            <div class="empty-state" style="padding:1.5rem;">
+              <div class="empty-icon">📋</div>
+              <p>No attendance records yet</p>
+              <a href="/attendance" style="color:var(--accent-blue);font-size:.8rem;">Add attendance</a>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Recent leaves -->
+        <div class="glass-card recent-card">
+          <div class="section-title">🗓️ Recent Leave Requests</div>
+          <% if (recentLeaves.length > 0) { %>
+            <% recentLeaves.forEach(l => { %>
+              <div class="recent-item">
+                <div>
+                  <div style="font-weight:600;font-size:.875rem;"><%= l.leaveType %></div>
+                  <div style="font-size:.75rem;color:var(--text-muted);">
+                    <%= new Date(l.fromDate).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) %> –
+                    <%= new Date(l.toDate).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %>
+                  </div>
+                </div>
+                <span class="badge <%= l.status==='Approved'?'badge-success':l.status==='Rejected'?'badge-danger':'badge-warning' %>">
+                  <%= l.status %>
+                </span>
+              </div>
+            <% }) %>
+            <a href="/leave" style="display:inline-block;margin-top:.75rem;font-size:.8rem;color:var(--accent-blue);text-decoration:none;">View all →</a>
+          <% } else { %>
+            <div class="empty-state" style="padding:1.5rem;">
+              <div class="empty-icon">🗓️</div>
+              <p>No leave requests yet</p>
+              <a href="/leave" style="color:var(--accent-blue);font-size:.8rem;">Apply for leave</a>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<%- include('../partials/footer') %>
